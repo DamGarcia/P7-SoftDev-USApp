@@ -1,3 +1,5 @@
+"""Tests for the GUDLFT Flask application."""
+
 from flask import request
 
 from server import app
@@ -22,3 +24,12 @@ def test_login():
         assert resp.status_code == 200
         # The email of the user logged in is displayed on the page
         assert "john@simplylift.co" in resp.data.decode()
+
+
+def test_login_with_unregistered_email():
+    """An unregistered email receives a clear 401 response."""
+    with app.test_client() as c:
+        resp = c.post("/login", data={"email": "unknown@example.com"})
+
+        assert resp.status_code == 401
+        assert b"This email is not registered to a club." in resp.data

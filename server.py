@@ -1,4 +1,15 @@
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+"""Application routing for the GUDLFT application using Flask framework."""
+
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 from provider import get_clubs, get_competitions
 
@@ -20,7 +31,10 @@ def login():
     clubs = get_clubs()
     email = request.form["email"]
 
-    club = [item for item in clubs if item["email"] == email][0]
+    club = next((item for item in clubs if item["email"] == email), None)
+    if club is None:
+        abort(401, description="This email is not registered to a club.")
+
     session["club"] = club
 
     return redirect(url_for("summary"))
